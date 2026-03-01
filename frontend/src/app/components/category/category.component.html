@@ -1,0 +1,187 @@
+<!-- Page Header -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between mb-5 sm:mb-6 gap-3 sm:gap-4">
+  <div class="flex items-center gap-3">
+    <span class="text-2xl sm:text-3xl">🗂️</span>
+    <div>
+      <h1 class="text-xl sm:text-2xl font-bold text-white">Category Master</h1>
+      <p class="text-xs sm:text-sm text-gray-400">Manage all product categories</p>
+    </div>
+  </div>
+  <button (click)="openAddModal()"
+    class="self-start sm:self-auto flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold rounded-lg transition">
+    <span class="text-lg font-bold leading-none">+</span> Add Category
+  </button>
+</div>
+
+<!-- Success Toast -->
+<div *ngIf="successMsg"
+  class="flex items-center gap-2 px-4 py-3 mb-4 bg-green-500/15 border border-green-500/30 text-green-400 text-sm rounded-lg">
+  ✅ {{ successMsg }}
+</div>
+
+<!-- Error Alert -->
+<div *ngIf="errorMsg && !showModal"
+  class="flex items-center gap-2 px-4 py-3 mb-4 bg-red-500/15 border border-red-500/30 text-red-400 text-sm rounded-lg">
+  ⚠️ {{ errorMsg }}
+  <button (click)="errorMsg=''" class="ml-auto text-red-400 hover:text-white leading-none">×</button>
+</div>
+
+<!-- Table Card -->
+<div class="bg-gray-900 border border-white/10 rounded-xl overflow-hidden shadow-xl">
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="flex flex-col items-center justify-center gap-4 py-16 text-gray-400">
+    <div class="spinner"></div>
+    <p class="text-sm">Loading categories...</p>
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="!loading && categories.length === 0"
+    class="flex flex-col items-center justify-center py-16 gap-3 text-gray-500 text-center px-4">
+    <span class="text-5xl opacity-50">📁</span>
+    <h3 class="text-base font-semibold text-gray-300">No categories yet</h3>
+    <p class="text-sm">Click "Add Category" to create your  Categories.</p>
+  </div>
+
+  <!-- Desktop Table (hidden on mobile) -->
+  <div *ngIf="!loading && categories.length > 0" class="hidden sm:block overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead class="bg-white/5 border-b border-white/10">
+        <tr>
+          <th class="px-4 py-3 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider w-12">#</th>
+          <th class="px-4 py-3 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">Category ID</th>
+          <th class="px-4 py-3 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">Category Name
+          </th>
+          <th class="px-4 py-3 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider w-40">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let cat of categories; let i = index" class="border-b border-white/5 hover:bg-white/5 transition">
+          <td class="px-4 py-3 text-gray-500 text-xs text-center">{{ i + 1 }}</td>
+          <td class="px-4 py-3">
+            <span
+              class="px-2 py-0.5 text-xs font-semibold rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/25">
+              {{ cat.id }}
+            </span>
+          </td>
+          <td class="px-4 py-3 font-medium text-white">{{ cat.name }}</td>
+          <td class="px-4 py-3 whitespace-nowrap">
+            <button (click)="openEditModal(cat)"
+              class="px-3 py-1 text-xs font-medium rounded-md bg-blue-500/15 text-blue-300 border border-blue-500/20 hover:bg-blue-500/25 transition mr-2">
+              ✏️ Edit
+            </button>
+            <button (click)="confirmDelete(cat)"
+              class="px-3 py-1 text-xs font-medium rounded-md bg-red-500/10 text-red-400 border border-red-500/20 hover:bg-red-500/20 transition">
+              🗑️ Delete
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="px-4 py-3 text-xs text-gray-500 border-t border-white/10">
+      Total: <strong class="text-gray-300">{{ categories.length }}</strong>
+      categor{{ categories.length === 1 ? 'y' : 'ies' }}
+    </div>
+  </div>
+
+  <!-- Mobile Card List (visible only on mobile) -->
+  <div *ngIf="!loading && categories.length > 0" class="sm:hidden divide-y divide-white/5">
+    <div *ngFor="let cat of categories; let i = index"
+      class="flex items-center justify-between px-4 py-3 hover:bg-white/5 transition">
+      <div class="flex items-center gap-3 min-w-0">
+        <span
+          class="shrink-0 w-7 h-7 flex items-center justify-center rounded-full bg-blue-500/15 text-blue-300 text-xs font-bold border border-blue-500/25">
+          {{ cat.id }}
+        </span>
+        <span class="font-medium text-white text-sm truncate">{{ cat.name }}</span>
+      </div>
+      <div class="flex gap-2 shrink-0 ml-3">
+        <button (click)="openEditModal(cat)"
+          class="px-2.5 py-1 text-xs font-medium rounded-md bg-blue-500/15 text-blue-300 border border-blue-500/20 hover:bg-blue-500/25 transition">
+          ✏️
+        </button>
+        <button (click)="confirmDelete(cat)"
+          class="px-2.5 py-1 text-xs font-medium rounded-md bg-red-500/10 text-red-400 border border-red-500/20 hover:bg-red-500/20 transition">
+          🗑️
+        </button>
+      </div>
+    </div>
+    <div class="px-4 py-3 text-xs text-gray-500">
+      Total: <strong class="text-gray-300">{{ categories.length }}</strong>
+      categor{{ categories.length === 1 ? 'y' : 'ies' }}
+    </div>
+  </div>
+
+</div>
+
+<!-- Add / Edit Modal -->
+<div *ngIf="showModal" (click)="closeModal()"
+  class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center z-50 p-0 sm:p-4">
+  <div (click)="$event.stopPropagation()"
+    class="bg-gray-900 border border-white/10 rounded-t-2xl sm:rounded-2xl w-full sm:max-w-md shadow-2xl">
+
+    <div class="flex items-center justify-between px-5 py-4 border-b border-white/10">
+      <h2 class="font-bold text-white">{{ isEditing ? 'Edit' : 'Add' }} Category</h2>
+      <button (click)="closeModal()"
+        class="text-gray-400 hover:text-white text-2xl leading-none w-8 h-8 flex items-center justify-center">×</button>
+    </div>
+
+    <div class="px-5 py-5">
+      <label class="block text-xs font-medium text-gray-400 mb-2">
+        Category Name <span class="text-red-400">*</span>
+      </label>
+      <input id="catName" type="text" [(ngModel)]="formName" placeholder="Enter category name"
+        (keyup.enter)="saveCategory()" autofocus
+        class="w-full px-3 py-2.5 bg-white/5 border border-white/10 rounded-lg text-white text-sm
+               placeholder-gray-500 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition" />
+
+      <div *ngIf="errorMsg"
+        class="flex items-center gap-2 mt-3 px-3 py-2 bg-red-500/15 border border-red-500/25 text-red-400 text-xs rounded-lg">
+        ⚠️ {{ errorMsg }}
+      </div>
+    </div>
+
+    <div class="flex justify-end gap-2 px-5 py-4 border-t border-white/10">
+      <button (click)="closeModal()" [disabled]="saving"
+        class="px-4 py-2 text-sm text-gray-400 border border-white/10 rounded-lg hover:bg-white/5 disabled:opacity-50 transition">
+        Cancel
+      </button>
+      <button (click)="saveCategory()" [disabled]="saving"
+        class="flex items-center gap-2 px-4 py-2 text-sm font-semibold bg-blue-600 hover:bg-blue-500 text-white rounded-lg disabled:opacity-50 transition">
+        <span *ngIf="saving" class="spinner-sm"></span>
+        {{ saving ? 'Saving...' : (isEditing ? 'Update' : 'Save') }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirm Modal -->
+<div *ngIf="showDeleteConfirm" (click)="cancelDelete()"
+  class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center z-50 p-0 sm:p-4">
+  <div (click)="$event.stopPropagation()"
+    class="bg-gray-900 border border-red-500/20 rounded-t-2xl sm:rounded-2xl w-full sm:max-w-sm shadow-2xl">
+
+    <div class="flex items-center justify-between px-5 py-4 border-b border-red-500/20">
+      <h2 class="font-bold text-white">Confirm Delete</h2>
+      <button (click)="cancelDelete()"
+        class="text-gray-400 hover:text-white text-2xl leading-none w-8 h-8 flex items-center justify-center">×</button>
+    </div>
+
+    <div class="px-5 py-5">
+      <p class="text-sm text-gray-300">Are you sure you want to delete this category?</p>
+      <p class="mt-2 text-xs text-yellow-400">⚠️ All products under this category will also be deleted.</p>
+    </div>
+
+    <div class="flex justify-end gap-2 px-5 py-4 border-t border-white/10">
+      <button (click)="cancelDelete()" [disabled]="deleting"
+        class="px-4 py-2 text-sm text-gray-400 border border-white/10 rounded-lg hover:bg-white/5 disabled:opacity-50 transition">
+        Cancel
+      </button>
+      <button (click)="executeDelete()" [disabled]="deleting"
+        class="flex items-center gap-2 px-4 py-2 text-sm font-semibold bg-red-600 hover:bg-red-500 text-white rounded-lg disabled:opacity-50 transition">
+        <span *ngIf="deleting" class="spinner-sm"></span>
+        {{ deleting ? 'Deleting...' : 'Yes, Delete' }}
+      </button>
+    </div>
+  </div>
+</div>

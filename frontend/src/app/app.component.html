@@ -1,0 +1,33 @@
+<!-- Navbar -->
+<nav class="bg-gray-900 border-b border-white/10 px-4 py-3">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+
+    <!-- Brand -->
+    <div class="flex items-center gap-2 font-bold text-base sm:text-lg text-white">
+      <span></span> Nimap Infotech
+    </div>
+
+    <!-- Nav Links -->
+    <div class="flex gap-1 sm:gap-2">
+      <a routerLink="/categories" routerLinkActive="bg-blue-600 text-white"
+        class="px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg text-xs sm:text-sm font-medium text-gray-300 hover:bg-white/10 transition whitespace-nowrap">
+        🗂️ <span class="hidden xs:inline">Categories</span><span class="xs:hidden">Categories</span>
+      </a>
+      <a routerLink="/products" routerLinkActive="bg-blue-600 text-white"
+        class="px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg text-xs sm:text-sm font-medium text-gray-300 hover:bg-white/10 transition whitespace-nowrap">
+        📦 <span class="hidden xs:inline">Products</span><span class="xs:hidden">Prod</span>
+      </a>
+    </div>
+
+  </div>
+</nav>
+
+<!-- Main Content -->
+<main class="max-w-5xl mx-auto px-3 sm:px-6 py-5 sm:py-8">
+  <router-outlet></router-outlet>
+</main>
+
+<!-- Footer -->
+<footer class="text-center text-xs text-gray-600 py-4 sm:py-6 px-4">
+  Nimap Infotech — Full Stack Project &copy; 2026
+</footer>
